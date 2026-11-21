@@ -81,6 +81,26 @@ function PackageSearchLayout(props, emit) {
   }
 
   const title = html`<p class="overlay-pkg-search-title">Install library</p>`
+  el.appendChild(title)
+
+  if (props.checkingConnectivity) {
+    const msg = document.createElement('p')
+    msg.className = 'overlay-pkg-search-error'
+    msg.textContent = 'Checking connectivity…'
+    el.appendChild(msg)
+    el.appendChild(CloseButton(emit))
+    return el
+  }
+
+  if (props.offline) {
+    const err = document.createElement('p')
+    err.className = 'overlay-pkg-search-error'
+    err.textContent = 'Cannot reach the package index.\nCheck your internet connection.'
+    el.appendChild(err)
+    el.appendChild(CloseButton(emit))
+    return el
+  }
+
   const input = html`<input class="overlay-pkg-search-input" type="text" placeholder="Library name" value="${props.query}" />`
   const results = html`<div class="overlay-pkg-search-results"></div>`
 
@@ -112,7 +132,6 @@ function PackageSearchLayout(props, emit) {
     }
   }
 
-  el.appendChild(title)
   el.appendChild(input)
   el.appendChild(results)
   el.appendChild(CloseButton(emit))

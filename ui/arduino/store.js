@@ -76,9 +76,10 @@ const SILENT_ERRORS = new Set([
 
 function extractErrorMessage(e) {
   const raw = e.message || String(e)
+  const stripped = raw.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
   const marker = 'MicroPythonError: '
-  const idx = raw.indexOf(marker)
-  return idx !== -1 ? raw.slice(idx + marker.length) : raw
+  const idx = stripped.indexOf(marker)
+  return idx !== -1 ? stripped.slice(idx + marker.length) : stripped
 }
 
 function alertError(state, emitter, e, context = '') {
@@ -881,6 +882,7 @@ async function store(state, emitter) {
       } catch (e) {
         if (state.isConnected) await alertError(state, emitter, e, 'Create file failed')
       } finally {
+        state.overlay = null
         if (terminalRouter && state.isConnected) terminalRouter.setOperation('repl-interactive')
       }
     } else if (state.creatingFile == 'disk') {
@@ -1117,7 +1119,8 @@ async function store(state, emitter) {
       // Check if new name overwrites something
       if (state.renamingFile == 'board' && state.isConnected) {
         if (terminalRouter) terminalRouter.setOperation('suppress')
-        const willOverwrite = await checkOverwrite({
+        const isCaseRename = value.toLowerCase() === file.fileName.toLowerCase()
+        const willOverwrite = isCaseRename ? [] : await checkOverwrite({
           fileNames: [ value ],
           parentPath: serialBridge.getFullPath(
             state.boardNavigationRoot, state.boardNavigationPath, ''
@@ -1153,7 +1156,8 @@ async function store(state, emitter) {
           }
         }
       } else if (state.renamingFile == 'disk') {
-        const willOverwrite = await checkOverwrite({
+        const isCaseRename = value.toLowerCase() === file.fileName.toLowerCase()
+        const willOverwrite = isCaseRename ? [] : await checkOverwrite({
           fileNames: [ value ],
           parentPath: disk.getFullPath(
             state.diskNavigationRoot, state.diskNavigationPath, ''
@@ -1756,11 +1760,18 @@ async function store(state, emitter) {
   // PACKAGE SEARCH
   emitter.on('open-url', (url) => win.openUrl(url))
 
-  emitter.on('open-package-search', () => {
+  emitter.on('open-package-search', async () => {
     if (state.overlay) return
-    state.overlay = { type: 'package-search', props: { query: '', results: [], loading: false, error: null } }
+    state.overlay = { type: 'package-search', props: { query: '', results: [], loading: false, error: null, offline: false, checkingConnectivity: true } }
     updateMenu()
     emitter.emit('render')
+    let online
+    try { online = await serialBridge.checkIndexConnectivity() } catch { online = false }
+    if (state.overlay?.type === 'package-search') {
+      state.overlay.props.checkingConnectivity = false
+      if (!online) state.overlay.props.offline = true
+      emitter.emit('render')
+    }
   })
 
   emitter.on('search-packages', async (query) => {
@@ -1778,7 +1789,10 @@ async function store(state, emitter) {
       }
     } catch (e) {
       if (state.overlay?.type === 'package-search') {
-        state.overlay.props.error = e.message || 'Search failed'
+        const msg = extractErrorMessage(e)
+        state.overlay.props.error = /fetch failed|ENOTFOUND|ECONNREFUSED|network/i.test(msg)
+          ? 'Cannot reach the package index.\nCheck your internet connection.'
+          : msg
         state.overlay.props.loading = false
         emitter.emit('render')
       }

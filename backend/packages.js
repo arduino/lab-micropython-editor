@@ -1,5 +1,7 @@
 let _packageManager = null
 
+const PACKAGE_INDEX_URL = 'https://raw.githubusercontent.com/arduino/package-index-py/main/package-list.yaml'
+
 function ensureFetch() {
     if (globalThis.fetch) return
     const { net } = require('electron')
@@ -62,4 +64,12 @@ async function searchPackages(pattern) {
     }))
 }
 
-module.exports = { searchPackages }
+async function checkIndexConnectivity() {
+    ensureFetch()
+    return Promise.race([
+        fetch(PACKAGE_INDEX_URL).then(r => r.ok).catch(() => false),
+        new Promise(resolve => setTimeout(() => resolve(false), 5000))
+    ])
+}
+
+module.exports = { searchPackages, checkIndexConnectivity }

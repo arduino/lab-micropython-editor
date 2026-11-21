@@ -129,6 +129,7 @@ const SerialBridge = {
     return await ipcRenderer.invoke('serial', 'renameFile', oldName, newName)
   },
   searchPackages: async (pattern) => ipcRenderer.invoke('packages', 'searchPackages', pattern),
+  checkIndexConnectivity: async () => ipcRenderer.invoke('packages', 'checkIndexConnectivity'),
   installPackage: async (packageUrl, compileFiles = false, overwriteExisting = true) => {
     return await ipcRenderer.invoke('serial', 'installPackage', packageUrl, compileFiles, overwriteExisting)
   },

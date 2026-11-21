@@ -1209,8 +1209,11 @@ button.file-list-cta-btn:hover {
 }
 
 #overlay .overlay-pkg-search-error {
-  color: var(--color-error, #c0392b);
+  color: #e67e22;
+  font-weight: 500;
   margin: 0;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 #overlay .overlay-pkg-detail {
@@ -1649,6 +1652,8 @@ button.file-list-cta-btn:hover {
   color: var(--color-error);
   font-size: 0.85em;
   margin: 4px 0 8px;
+  user-select: text;
+  -webkit-user-select: text;
   text-align: center;
 }
 

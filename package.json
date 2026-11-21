@@ -61,8 +61,8 @@
     "codemirror": "^6.0.2",
     "micropython.js": "github:arduino/micropython.js#v2.1.3",
     "thememirror": "^2.0.1",
-    "upy-package": "github:arduino/upy-package",
-    "upy-packager": "github:ubidefeo/upy-packager#feature/accept-open-serial-port"
+    "upy-packager": "github:arduino/upy-packager#feature/accept-open-serial-port",
+    "upy-package": "github:arduino/upy-package"
   },
   "engines": {
     "node": ">=20"

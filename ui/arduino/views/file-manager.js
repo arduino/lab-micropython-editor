@@ -24,12 +24,13 @@ function FileManagerView(state, emit) {
     const allowRename = sourceSelected.length === 1 && selectedFiles.length === 1
     const allowDelete = sourceSelected.length > 0
 
-    const checkboxButton = allSelected
-      ? html`<button class="header-checkbox" onclick=${() => emit('clear-selection-by-source', source)} data-tooltip="Deselect all" aria-label="Deselect all">
-          <img class="icon" src="media/clear-checked.svg" />
-        </button>`
-      : html`<button class="header-checkbox" onclick=${() => emit('select-all-by-source', source)} data-tooltip="Select all" aria-label="Select all">
+    const wantsSelectAll = !allSelected && sourceSelected.length <= 1
+    const checkboxButton = wantsSelectAll
+      ? html`<button class="header-checkbox" onclick=${() => emit('select-all-by-source', source)} data-tooltip="Select all" aria-label="Select all">
           <img class="icon" src="media/checked_inactive.svg" />
+        </button>`
+      : html`<button class="header-checkbox" onclick=${() => emit('clear-selection-by-source', source)} data-tooltip="Deselect all" aria-label="Deselect all">
+          <img class="icon" src="media/clear-checked.svg" />
         </button>`
 
     const defaultButtons = html`

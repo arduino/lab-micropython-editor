@@ -686,6 +686,7 @@ async function store(state, emitter) {
         const diskPath = disk.getFullPath(state.diskNavigationRoot, openFile.parentFolder, openFile.fileName)
         await disk.suppressFileWatch(diskPath)
         await disk.saveFileContent(diskPath, contents)
+        await disk.suppressFileWatch(diskPath)
         if (!openFile._watchedPath) {
           openFile._watchedPath = diskPath
           disk.watchFile(diskPath)

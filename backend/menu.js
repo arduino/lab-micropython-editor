@@ -45,7 +45,7 @@ module.exports = function registerMenu(win, state = {}) {
       label: app.name,
       submenu: [
         {
-          label: '⚙️  Settings…',
+          label: 'Settings…',
           accelerator: 'CmdOrCtrl+,',
           enabled: !state.hasOverlay,
           click: () => win.webContents.send('open-settings')
@@ -76,15 +76,6 @@ module.exports = function registerMenu(win, state = {}) {
           enabled: state.view === 'editor',
           click: () => win.webContents.send('shortcut-cmd', shortcuts.global.CLOSE)
         },
-        ...(!isMac || !app.isPackaged ? [
-          { type: 'separator' },
-          {
-            label: '⚙️  Settings…',
-            accelerator: 'CmdOrCtrl+,',
-            enabled: !state.hasOverlay,
-            click: () => win.webContents.send('open-settings')
-          }
-        ] : []),
         { type: 'separator' },
         { role: 'quit' }
       ]
@@ -100,6 +91,15 @@ module.exports = function registerMenu(win, state = {}) {
         { role: 'paste' },
         { type: 'separator' },
         { role: 'selectAll' },
+        ...(!isMac ? [
+          { type: 'separator' },
+          {
+            label: 'Preferences…',
+            accelerator: 'CmdOrCtrl+,',
+            enabled: !state.hasOverlay,
+            click: () => win.webContents.send('open-settings')
+          }
+        ] : []),
         { type: 'separator' },
         {
           label: 'Select Line',

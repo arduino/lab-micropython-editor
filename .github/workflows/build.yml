@@ -56,13 +56,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Node.js ${{ env.NODE_VERSION }}
-        if: runner.os != 'Windows'
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install Python 3.x
+        # Python is preinstalled on the Windows signing runner; setup-python can't run there
+        # because the runner blocks PowerShell scripts (setup.ps1).
         if: runner.os != 'Windows'
         uses: actions/setup-python@v4
         with:
